@@ -19,6 +19,19 @@ The results demonstrate classic MOSFET transfer and output characteristics. AC a
 
 ---
 
+## At-a-Glance Summary
+
+| Channel Length ($L$) | Aspect Ratio ($W/L$) | Critical Current ($I_{crit}$) | Extracted $V_{th}$ | Sentaurus Inspect Cursor |
+| :---: | :---: | :---: | :---: | :---: |
+| **$100\text{ nm}$** (Baseline) | $10.00$ | $1.000\ \mu\text{A}$ | **$-0.296\text{ V}$** | `X = -0.2963 V` |
+| **$200\text{ nm}$** | $5.00$ | $0.500\ \mu\text{A}$ | **$-0.330\text{ V}$** | `X = -0.3329 V` |
+| **$300\text{ nm}$** | $3.33$ | $0.333\ \mu\text{A}$ | **$-0.396\text{ V}$** | `X = -0.3962 V` |
+
+- **Gate Oxide / Width / Doping:** $t_{ox} = 10\text{ nm}\ \text{SiO}_2$, $W = 1.0\ \mu\text{m}$, $N_D = 10^{16}\text{ cm}^{-3}$ (body), $N_A = 5\times 10^{19}\text{ cm}^{-3}$ (S/D), $\Phi_m = 4.80\text{ eV}$.
+- **Key Scaling Trend:** $|V_{th}|$ drops by **$100\text{ mV}$** ($0.396\text{ V} \to 0.296\text{ V}$) from $L = 300\text{ nm}$ to $100\text{ nm}$ due to short-channel charge sharing.
+
+---
+
 ## Contents
 * [1. Introduction](#1-introduction)
 * [2. Device Structure and Simulation Setup](#2-device-structure-and-simulation-setup)
@@ -30,10 +43,11 @@ The results demonstrate classic MOSFET transfer and output characteristics. AC a
   * [4.2 Impact of Varying Channel Length (200nm & 300nm)](#42-impact-of-varying-channel-length)
   * [4.3 Threshold Voltage Extraction Method & Detailed Calculations](#43-threshold-voltage-extraction-method--detailed-calculations)
   * [4.4 Threshold Voltage Comparison & Extraction Curves](#44-threshold-voltage-comparison--extraction-curves)
-  * [4.5 Why This Happens: Short-Channel Effects (Charge Sharing & DIBL)](#45-why-this-happens-short-channel-effects)
+  * [4.5 Why This Happens: Short-Channel Effects (Charge Sharing & DIBL)](#45-why-this-happens-short-channel-effects-charge-sharing--dibl)
 * [5. Conclusion](#5-conclusion)
 * [6. Verification Scripts & TCAD Decks](#6-verification-scripts--tcad-decks)
-* [7. Author](#7-author)
+* [7. Limitations & Future Work](#7-limitations--future-work)
+* [8. Author](#8-author)
 
 ---
 
@@ -79,7 +93,7 @@ To extract DC curves and dynamic small-signal admittance in TCAD, the transistor
 *Figure 2: (A) TCAD Simulation Testbench circuit for DC voltage sweeps and 1 MHz small-signal AC admittance probing. (B) High-frequency small-signal capacitance equivalent circuit model.*
 
 ### Testbench Operation & Biasing
-* **DC Sweeps:** The Source and Body are grounded ($V_S = V_B = 0\text{ V}$), preventing unwanted body-effect threshold shifts. Drain voltage ($V_{DS}$) is swept from $0\text{ V}$ down to $-1.5\text{ V}$ through ammeter $I_D$. Gate voltage ($V_{GS}$) is independently biased and swept from $0\text{ V}$ down to $-1.5\text{ V}$.
+* **DC Sweeps:** The Source and Body are grounded ($V_S = V_B = 0\text{ V}$), preventing unwanted body-effect threshold shifts. For output characteristics ($I_d\text{-}V_{ds}$), $V_{DS}$ is swept from $0\text{ V}$ down to $-1.5\text{ V}$ at $V_{GS} = -1.2\text{ V}$; for linear-regime transfer sweeps ($I_d\text{-}V_{gs}$) and $V_{th}$ extraction, $V_{DS} = -0.05\text{ V}$ while $V_{GS}$ is swept from $0\text{ V}$ down to $-1.5\text{ V}$ (`scripts/sdevice_pmos.cmd`).
 * **Small-Signal AC Admittance (1 MHz):** A small sinusoidal perturbation ($v_{ac} = 10\text{ mV}$ at $1\text{ MHz}$) is superposed at the gate electrode. The resulting terminal AC currents yield the admittance matrix:
   $$Y_{ij} = G_{ij} + j\omega C_{ij} \quad (\omega = 2\pi \times 10^6\ \text{rad/s})$$
 * **Small-Signal Equivalent Circuit:** Internal capacitive components ($C_{gs}, C_{gd}, C_{ds}, C_{gb}$) govern transient switching speeds and high-frequency gain.
@@ -193,7 +207,7 @@ By comparing the transfer characteristics ($I_d - V_{gs}$ plots) for all three d
 
 ##### 2. Channel Length $L = 200\text{ nm}$ Probing Curve ($V_{th} = -0.330\text{ V}$):
 ![200nm Vth Probing Curve](docs/figures/tcad_vth_probe_200nm.png)
-*Figure 8B: Sentaurus Inspect probe curve for L = 200nm pMOSFET showing Vth extraction at Icrit = 0.5 uA, yielding Vth = -0.330 V.*
+*Figure 8B: Sentaurus Inspect probe curve for L = 200nm pMOSFET showing Vth extraction near Icrit = 0.5 uA, yielding Vth ≈ -0.330 V (measured coordinate: X = -0.3329 V, Y = -5.085e-7 A).*
 
 ##### 3. Channel Length $L = 300\text{ nm}$ Probing Curve ($V_{th} = -0.396\text{ V}$):
 ![300nm Vth Probing Curve](docs/figures/tcad_vth_probe_300nm.png)
@@ -214,7 +228,7 @@ In a short channel (e.g., 100nm), the depletion regions associated with the sour
 
 > [!NOTE]
 > **Physical Explanation Scope**:
-> Charge sharing and DIBL are presented here as qualitative physical explanations governing the observed $V_{th}$ roll-off. No quantitative DIBL coefficient ($\Delta V_{th} / \Delta V_{ds}$ in mV/V) was extracted in this study because transfer curves were evaluated at a single drain bias condition ($V_{ds} = -1.5\text{ V}$).
+> Charge sharing and DIBL are presented here as qualitative physical explanations governing the observed $V_{th}$ roll-off. No quantitative DIBL coefficient ($\Delta V_{th} / \Delta V_{ds}$ in mV/V) was extracted in this study because transfer curves in `scripts/sdevice_pmos.cmd` were evaluated at a single linear drain bias ($V_{ds} = -0.05\text{ V}$).
 
 ---
 
@@ -271,7 +285,16 @@ Physical Insights:
 
 ---
 
-## 7. Author
+## 7. Limitations & Future Work
+
+- **Single-$V_{ds}$ Transfer Extraction:** Transfer characteristics ($I_d\text{-}V_{gs}$) in `scripts/sdevice_pmos.cmd` were swept only at linear bias $V_{ds} = -0.05\text{ V}$, so quantitative DIBL ($\Delta V_{th}/\Delta V_{ds}$ in mV/V), subthreshold swing ($SS$), and saturation $I_{\text{on}}/I_{\text{off}}$ leakage metrics across $V_{ds}$ were not extracted.
+- **2D Planar Idealized Geometry & Models:** Uses a thick $10\text{ nm}$ $\text{SiO}_2$ gate dielectric, uniform $10^{16}\text{ cm}^{-3}$ substrate doping, and classical drift-diffusion/hydrodynamic transport without quantum-confinement (density-gradient) corrections, gate-poly depletion, or contact resistance parasitics.
+- **Interactive Inspect Extraction:** Raw Sentaurus `.tdr`/`.plt` binary simulation outputs are not tracked in the repository; `scripts/extract_vth.py` tabulates the $V_{th}$ cursor readouts measured in Sentaurus Inspect.
+- **Future Work:** Sweep $I_d\text{-}V_{gs}$ at both linear ($-0.05\text{ V}$) and saturation ($-1.5\text{ V}$) drain biases to quantify DIBL and $SS$, add halo/pocket implants to suppress $V_{th}$ roll-off, enable density-gradient quantum models, and export CSV waveforms from `inspect.cmd` for automated curve extraction.
+
+---
+
+## 8. Author
 
 **Nikunj Malik**  
 *Registration Number: 230959134*  

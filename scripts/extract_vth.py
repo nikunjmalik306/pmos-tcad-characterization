@@ -55,15 +55,15 @@ def main():
     ]
 
     print("=" * 76)
-    print(" Sub-Micron p-MOSFET Vth Extraction Summary (Constant Current Method)")
+    print(" Sub-Micron p-MOSFET Vth Summary (Constant Current Method)")
     print(" Formula: I_crit = 10^-7 * (W / L)  [A]")
     print("=" * 76)
-    print(f"{'Device / Channel':<18} | {'I_crit Target':<16} | {'Extracted Vth':<14} | {'Status'}")
+    print(f"{'Device / Channel':<18} | {'I_crit Target':<16} | {'Vth from Sentaurus Inspect'}")
     print("-" * 76)
 
     for dev in devices:
         icrit = calculate_icrit(width_um, dev["L_nm"])
-        print(f"{dev['name']:<18} | {icrit * 1e6:>8.3f} uA       | {dev['Vth_extracted']:>8.3f} V     | Validated")
+        print(f"{dev['name']:<18} | {icrit * 1e6:>8.3f} uA       | {dev['Vth_extracted']:>8.3f} V")
 
     print("=" * 76)
     print("Physical Insights:")

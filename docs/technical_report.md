@@ -54,7 +54,7 @@ The simulations involved DC sweeps of gate and drain voltages to obtain the tran
 
 ### Biasing Conditions
 * **Source & Bulk:** Grounded ($V_S = V_B = 0\text{ V}$) to maintain zero substrate bias ($V_{BS} = 0\text{ V}$).
-* **Drain:** Biased via variable DC source $V_{DS}$ (swept from 0V to -1.5V) in series with ammeter $I_D$.
+* **Drain:** Biased via variable DC source $V_{DS}$ (swept from $0\text{ V}$ to $-1.5\text{ V}$ at $V_{GS} = -1.2\text{ V}$ for output curves; held at linear $V_{DS} = -0.05\text{ V}$ during $I_d\text{-}V_{gs}$ sweeps in `scripts/sdevice_pmos.cmd`) in series with ammeter $I_D$.
 * **Gate:** Excited with DC bias $V_{GS}$ superposed with a 1 MHz small-signal AC sinusoid ($v_{ac} = 10\text{ mV}$) for terminal admittance evaluation ($Y = G + j\omega C$).
 
 ---
@@ -151,21 +151,21 @@ By comparing the transfer characteristics ($I_d - V_{gs}$ plots) for all three d
 | :---: | :---: | :---: | :---: |
 | **$100\text{ nm}$** | 10.00 | $1.0\ \mu\text{A}$ ($1.0 \times 10^{-6}\text{ A}$) | **$-0.296\text{ V}$** |
 | **$200\text{ nm}$** | 5.00 | $0.5\ \mu\text{A}$ ($5.0 \times 10^{-7}\text{ A}$) | **$-0.330\text{ V}$** |
-| **$300\text{ nm}$** | 3.33 | $0.33\ \mu\text{A}$ ($3.3 \times 10^{-7}\text{ A}$) | **$-0.396\text{ V}$** (probed $-0.36\text{ V}$) |
+| **$300\text{ nm}$** | 3.33 | $0.33\ \mu\text{A}$ ($3.3 \times 10^{-7}\text{ A}$) | **$-0.396\text{ V}$** |
 
 #### Sentaurus Inspect Extraction Probing Curves (from Report Page 8):
 
 ##### Channel Length $L = 100\text{ nm}$ ($V_{th} = -0.296\text{ V}$):
 ![100nm Vth Probing Curve](figures/tcad_vth_probe_100nm.png)
-*Figure 8A: Sentaurus Inspect probe curve for L = 100nm pMOSFET showing Vth = -0.296 V at Icrit = 1.0 uA.*
+*Figure 8A: Sentaurus Inspect probe curve for L = 100nm pMOSFET showing Vth = -0.296 V at Icrit = 1.0 uA (cursor X = -0.2963 V).*
 
 ##### Channel Length $L = 200\text{ nm}$ ($V_{th} = -0.330\text{ V}$):
 ![200nm Vth Probing Curve](figures/tcad_vth_probe_200nm.png)
-*Figure 8B: Sentaurus Inspect probe curve for L = 200nm pMOSFET showing Vth = -0.330 V at Icrit = 0.5 uA.*
+*Figure 8B: Sentaurus Inspect probe curve for L = 200nm pMOSFET showing Vth ≈ -0.330 V near Icrit = 0.5 uA (cursor X = -0.3329 V, Y = -5.085e-7 A).*
 
-##### Channel Length $L = 300\text{ nm}$ ($V_{th} = -0.360\text{ V}$ / $-0.396\text{ V}$):
+##### Channel Length $L = 300\text{ nm}$ ($V_{th} = -0.396\text{ V}$):
 ![300nm Vth Probing Curve](figures/tcad_vth_probe_300nm.png)
-*Figure 8C: Sentaurus Inspect probe curve for L = 300nm pMOSFET showing Vth = -0.360 V / -0.396 V at Icrit = 0.33 uA.*
+*Figure 8C: Sentaurus Inspect probe curve for L = 300nm pMOSFET showing Vth = -0.396 V at Icrit = 0.33 uA (cursor X = -0.3962 V).*
 
 ---
 
@@ -174,10 +174,12 @@ By comparing the transfer characteristics ($I_d - V_{gs}$ plots) for all three d
 #### 1. Charge Sharing:
 Short Channel (e.g., 100nm): The depletion regions from the source and drain (which are now very close) "help" deplete the channel. The gate no longer has to do all the work. Because the source and drain "share" the depletion charge, a smaller (less negative) gate voltage is needed to reach the threshold condition.
 
-#### 2. Drain-Induced Barrier Lowering:
+#### 2. Drain-Induced Barrier Lowering (DIBL):
 * In a short-channel device, the drain is so close to the source that its electric field can directly influence the potential barrier at the source.
 * For a pMOSFET, the negative drain voltage ($V_{ds}$) lowers the potential barrier for holes (charge carriers) trying to enter the channel from the source.
-* This "help" from the drain makes it easier for the channel to invert, effectively reducing the magnitude of the ($V_{ds}$) needed to turn the device on. This effect becomes much stronger as $L$ decreases.
+* This "help" from the drain makes it easier for the channel to invert, effectively reducing the magnitude of the gate voltage ($|V_{gs}|$) needed to turn the device on. This effect becomes much stronger as $L$ decreases.
+
+> **Scope Note:** Transfer curves for $V_{th}$ extraction were simulated at a single linear drain bias ($V_{ds} = -0.05\text{ V}$ in `scripts/sdevice_pmos.cmd`), so charge sharing and DIBL are presented as physical explanations without an extracted quantitative DIBL coefficient ($\text{mV/V}$).
 
 ---
 
@@ -185,9 +187,18 @@ Short Channel (e.g., 100nm): The depletion regions from the source and drain (wh
 
 This project successfully demonstrated the design and simulation of a p-channel MOSFET using TCAD tools. The fundamental DC and AC characteristics of a 100nm baseline device were analysed, confirming theoretical operational principles. The voltage dependent nature of the internal capacitances ($C_{gg}, C_{gs}, C_{gd}, C_{ds}$) was clearly observed.
 
-The analysis of varying the channel length of 100nm between the devices, while keeping the Voltage, Junction Doping, and length of Source and Drain equal across all devices was observed. As the channel length of a pMOSFET decreases, its threshold voltage ($V_{th}$) becomes less negative. This phenomenon is a primary example of short-channel effects (SCEs).
+The analysis of varying the channel length between the devices, while keeping operating voltages, junction doping concentrations, and source/drain geometries consistent across all devices, confirmed that as the channel length of a pMOSFET decreases from 300 nm to 100 nm, its threshold voltage ($V_{th}$) becomes less negative ($-0.396\text{ V}$ to $-0.296\text{ V}$). This $V_{th}$ roll-off exemplifies short-channel effects (SCEs).
 
-This result underscores a fundamental trade-off in MOSFET scaling: while shrinking the channel length is key to improving performance, it also introduces detrimental effects like $V_{th}$ roll-off, which complicates device design and circuit stability. Managing these short-channel effects is a central focus of modern semiconductor technology development.
+This result underscores a fundamental trade-off in MOSFET scaling: while shrinking the channel length is key to improving performance and packing density, it also introduces detrimental effects like $V_{th}$ roll-off, which complicates device design and circuit stability. Managing these short-channel effects is a central focus of modern semiconductor technology development.
+
+---
+
+## 6. Limitations & Future Work
+
+- **Single-$V_{ds}$ Transfer Sweep:** $I_d\text{-}V_{gs}$ curves were evaluated at $V_{ds} = -0.05\text{ V}$ only, so quantitative DIBL ($\Delta V_{th} / \Delta V_{ds}$), subthreshold swing ($SS$), and $I_{\text{on}}/I_{\text{off}}$ ratios across $V_{ds}$ biases were not extracted.
+- **Classical 2D Planar TCAD Assumptions:** Simulations use an idealized 2D bulk planar geometry ($t_{ox} = 10\text{ nm}$, uniform $N_D = 10^{16}\text{ cm}^{-3}$, mid-gap gate $\Phi_m = 4.80\text{ eV}$) without quantum confinement (density-gradient), gate-poly depletion, or contact/metallization parasitic resistance.
+- **Interactive Inspect Extraction:** Raw Sentaurus binary `.tdr`/`.plt` outputs are not checked in; `scripts/extract_vth.py` tabulates the values probed interactively in Sentaurus Inspect.
+- **Future Work:** Run multi-$V_{ds}$ ($-0.05\text{ V}$ and $-1.5\text{ V}$) sweeps to quantify DIBL and $SS$, add halo/pocket implants to mitigate $V_{th}$ roll-off, enable density-gradient quantum models, and export CSV waveforms from `inspect.cmd` for automated Python curve fitting.
 
 ---
 

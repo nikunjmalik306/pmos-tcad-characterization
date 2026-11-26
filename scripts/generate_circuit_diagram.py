@@ -7,6 +7,7 @@ Generate high-resolution circuit schematic diagram for pMOS characterization:
 
 from PIL import Image, ImageDraw, ImageFont
 import math
+import os
 
 def create_schematic():
     W, H = 1800, 920
@@ -278,7 +279,8 @@ def create_schematic():
             draw.text((p2_left + 45, cur_y), line, fill="#444444", font=font_regular)
             cur_y += 21
 
-    output_path = "/Users/nikunj/Desktop/PROJECTS/pmos-tcad-characterization/docs/figures/circuit_schematic.png"
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    output_path = os.path.join(repo_root, "docs", "figures", "tcad_circuit_testbench_and_model.png")
     img.save(output_path, "PNG", dpi=(300, 300))
     print(f"Saved circuit schematic to: {output_path}")
 

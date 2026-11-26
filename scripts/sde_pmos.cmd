@@ -4,8 +4,8 @@
 ; Parameters:
 ;   Channel Lengths: L = 100nm, 200nm, 300nm
 ;   Gate Oxide Thickness: tox = 10nm
-;   Substrate Doping (n-type): NA = 1.0e16 cm^-3
-;   Source/Drain Doping (p-type): ND = 5.0e19 cm^-3
+;   Substrate Doping (n-type): ND = 1.0e16 cm^-3
+;   Source/Drain Doping (p-type): NA = 5.0e19 cm^-3
 ; ====================================================================
 
 (sde:clear)
